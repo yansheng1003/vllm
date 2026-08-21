@@ -241,7 +241,14 @@ class AutoGPTQConfig(QuantizationConfig):
         self, layer: torch.nn.Module, prefix: str
     ) -> "QuantizeMethodBase | None":
         if isinstance(layer, RoutedExperts):
+            from vllm.model_executor.layers.quantization.gptq_moe_rdna3 import (
+                maybe_rdna3_gptq_moe_method,
+            )
             from vllm.model_executor.layers.quantization.moe_wna16 import MoeWNA16Config
+
+            rdna3_moe_method = maybe_rdna3_gptq_moe_method(self, layer)
+            if rdna3_moe_method is not None:
+                return rdna3_moe_method
 
             if not check_moe_marlin_supports_layer(
                 layer, self.group_size, allow_tile_padding=not self.desc_act
